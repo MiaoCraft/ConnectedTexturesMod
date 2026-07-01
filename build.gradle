@@ -10,11 +10,13 @@ buildscript {
             name = "sonatype"
             url = "https://oss.sonatype.org/content/repositories/snapshots/"
         }
+        maven { url = 'https://repo.spongepowered.org/repository/maven-public/' }
     }
     dependencies {
         classpath group: 'net.minecraftforge.gradle', name: 'ForgeGradle', version: '5.1.+'
         classpath 'org.parchmentmc:librarian:1.+'
         classpath 'org.ajoberstar:gradle-git:0.10.1'
+        classpath "org.spongepowered:mixingradle:0.7-SNAPSHOT"
     }
 }
 plugins {
@@ -25,6 +27,7 @@ apply plugin: 'eclipse'
 apply plugin: 'net.minecraftforge.gradle'
 apply plugin: 'org.parchmentmc.librarian.forgegradle'
 apply plugin: 'maven-publish'
+apply plugin: 'org.spongepowered.mixin'
 
 import org.ajoberstar.grgit.Grgit
 
@@ -88,12 +91,17 @@ jar {
     manifest {
         attributes(["Specification-Title": "ctm",
                     "Specification-Vendor": "chisel-team",
-                    "Specification-Version": "25.0", // We are version 1 of the modlauncher specification
+                    "Specification-Version": "25.0",
                     "Implementation-Title": project.name,
                     "Implementation-Version": "${version}",
                     "Implementation-Vendor" :"chisel-team",
-                    "Implementation-Timestamp": new Date().format("yyyy-MM-dd'T'HH:mm:ssZ")],)
+                    "Implementation-Timestamp": new Date().format("yyyy-MM-dd'T'HH:mm:ssZ"),
+                    "MixinConfigs": "ctm.mixins.json"],)
     }
+}
+
+mixin {
+    add sourceSets.main, "ctm.refmap.json"
 }
 
 repositories {
@@ -102,6 +110,7 @@ repositories {
 
 dependencies {
     minecraft 'net.minecraftforge:forge:' + minecraft_version + '-' + forge_version
+    annotationProcessor 'org.spongepowered:mixin:0.8.5:processor'
 }
 
 lombok {

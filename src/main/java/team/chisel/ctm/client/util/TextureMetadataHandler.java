@@ -112,6 +112,17 @@ public enum TextureMetadataHandler {
         Map<ResourceLocation, UnbakedModel> stateModels = ObfuscationReflectionHelper.getPrivateValue(ModelBakery.class, event.getModelBakery(), "f_119212_");
         for (ResourceLocation rl : event.getModels().keySet()) {
             UnbakedModel rootModel = stateModels.get(rl);
+            if (rootModel == null) {
+                try {
+                    rootModel = event.getModelBakery().getModel(rl);
+                } catch (Exception ignored) {}
+            }
+            if (rootModel == null) {
+                try {
+                    ResourceLocation plainKey = new ResourceLocation(rl.getNamespace(), rl.getPath());
+                    rootModel = event.getModelBakery().getModel(plainKey);
+                } catch (Exception ignored) {}
+            }
             if (rootModel != null) {
             	BakedModel baked = event.getModels().get(rl);
             	if (baked instanceof AbstractCTMBakedModel) {

@@ -61,6 +61,24 @@ public class ResourceUtil {
         } catch (JsonParseException e) {
             throw new IOException("Error loading metadata for location " + res, e);
         }
+        // Fallback: if the "textures/" prefixed path was not found, try the path without the prefix
+        // This handles CIT/OptiFine textures stored outside the standard textures/ directory
+        if (ret.isEmpty() && res.getPath().startsWith("textures/")) {
+            ResourceLocation noTextures = new ResourceLocation(res.getNamespace(), res.getPath().substring("textures/".length()));
+            if (!metadataCache.containsKey(noTextures)) {
+                try {
+                    Resource resource = getResource(noTextures);
+                    ret = resource.metadata().getSection(SERIALIZER);
+                } catch (FileNotFoundException e) {
+                    ret = Optional.empty();
+                } catch (JsonParseException e) {
+                    throw new IOException("Error loading metadata for location " + noTextures, e);
+                }
+                ret.ifPresentOrElse(r -> metadataCache.put(noTextures, r), () -> metadataCache.put(noTextures, null));
+            } else {
+                ret = Optional.ofNullable(metadataCache.get(noTextures));
+            }
+        }
         ret.ifPresentOrElse(r -> metadataCache.put(res, r), () -> metadataCache.put(res, null));
         return ret;
     }
